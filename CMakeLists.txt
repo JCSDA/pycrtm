@@ -52,6 +52,7 @@ if (EXISTS $ENV{CRTM_INSTALL}/module/crtm/${CMAKE_Fortran_COMPILER_ID}/${CMAKE_F
       -m ${f2py_module_name}
       -h ${CMAKE_CURRENT_BINARY_DIR}/${f2py_module_name}.pyf ${fortran_src_file}
     COMMAND python -m numpy.f2py
+      --backend meson
       --fcompiler=${switch_fun}
       --f90flags=${preproc} 
       -c
@@ -80,6 +81,7 @@ else()
       -m ${f2py_module_name}
       -h ${CMAKE_CURRENT_BINARY_DIR}/${f2py_module_name}.pyf ${fortran_src_file}
     COMMAND python -m numpy.f2py
+      --backend meson
       --fcompiler=${switch_fun}
       -c
       ${CMAKE_CURRENT_BINARY_DIR}/${f2py_module_name}.pyf 

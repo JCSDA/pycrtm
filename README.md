@@ -36,6 +36,8 @@ cloud models require additional coefficients; the CrIS, CloudSat, and TAMU-cloud
 examples are not supported by this reduced coefficient set.
 The coefficient archive is downloaded, selectively extracted, and deleted in
 one Docker layer so the archive itself is not retained in the image.
+The wrapper extension explicitly uses f2py's Meson backend on all Python versions
+to avoid the legacy distutils backend's incompatibility with current setuptools.
 The image backports CRTM commit `76a75f04fe16165ffd36865ea86606f12bfaceaf`
 to fix phase-element checks when cloud or aerosol coefficients are not loaded.
 The GitHub workflow requires a `CRTM3_DEPLOY_KEY` secret with access to
