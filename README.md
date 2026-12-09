@@ -20,6 +20,8 @@ This `README` has 4 parts:
 ---------------------------------------------------------------------------------------- 
 
 ## 1. Installation:
+Python >=3.11.5,<3.14 is required. The wheel build matrix covers Python 3.11,
+3.12, and 3.13.
 The Docker builder uses CRTM 3.1.1 and the upstream `fix_REL-3.1.1.2`
 coefficient archive. Build it with SSH agent forwarding, for example
 `docker buildx build --ssh default --target crtm-builder -t crtm-builder:crtmv3 .`.
