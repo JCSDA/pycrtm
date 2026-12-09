@@ -23,6 +23,8 @@ This `README` has 4 parts:
 The Docker builder uses CRTM 3.1.1 and the upstream `fix_REL-3.1.1.2`
 coefficient archive. Build it with SSH agent forwarding, for example
 `docker buildx build --ssh default --target crtm-builder -t crtm-builder:crtmv3 .`.
+The CRTM clone skips Git LFS downloads; its LFS-managed test data is not
+included in the builder image.
 The image backports CRTM commit `76a75f04fe16165ffd36865ea86606f12bfaceaf`
 to fix phase-element checks when cloud or aerosol coefficients are not loaded.
 The GitHub workflow requires a `CRTM3_DEPLOY_KEY` secret with access to

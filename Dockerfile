@@ -58,7 +58,7 @@ WORKDIR /home/$USERNAME
 RUN mkdir -p -m 0700 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
 
 ARG CRTM_VERSION=3.1.1
-RUN --mount=type=ssh,mode=0666 git clone -b release/REL-${CRTM_VERSION} --depth 1 git@github.com:OrbitalMicro/crtm3.git /home/$USERNAME/crtm
+RUN --mount=type=ssh,mode=0666 GIT_LFS_SKIP_SMUDGE=1 git clone -b release/REL-${CRTM_VERSION} --depth 1 git@github.com:OrbitalMicro/crtm3.git /home/$USERNAME/crtm
 
 # # Unpack data files
 # Download and extract additional coefficient files for CRTM
