@@ -25,7 +25,7 @@ coefficient archive. Build it with SSH agent forwarding, for example
 `docker buildx build --ssh default --target crtm-builder -t crtm-builder:crtmv3 .`.
 The image backports CRTM commit `76a75f04fe16165ffd36865ea86606f12bfaceaf`
 to fix phase-element checks when cloud or aerosol coefficients are not loaded.
-The GitHub workflow requires a `CRTM_DEPLOY_KEY` secret with access to
+The GitHub workflow requires a `CRTM3_DEPLOY_KEY` secret with access to
 `OrbitalMicro/crtm3`. Build a matching pyCRTM wheel and pygems base image
 together; a wheel compiled against CRTM 2.4 cannot be used with CRTM 3
 coefficients.
