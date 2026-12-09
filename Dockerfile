@@ -57,23 +57,27 @@ WORKDIR /home/$USERNAME
 # Add github to known hosts
 RUN mkdir -p -m 0700 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
 
-RUN git clone -b release/REL-2.4.0 --depth 1 https://github.com/OrbitalMicro/crtm2.4.git /home/$USERNAME/crtm
+ARG CRTM_VERSION=3.1.1
+RUN --mount=type=ssh,mode=0666 git clone -b release/REL-${CRTM_VERSION} --depth 1 git@github.com:OrbitalMicro/crtm3.git /home/$USERNAME/crtm
 
 # # Unpack data files
 # Download and extract additional coefficient files for CRTM
-ARG CRTM_VERSION=2.4.0
+ARG CRTM_COEFFICIENT_VERSION=3.1.1.2
 ARG CRTM_FIX_REL_CACHEBUSTER=0
-RUN wget --quiet -nc -O /tmp/fix_REL.tgz ftp://ftp.ssec.wisc.edu/pub/s4/CRTM/fix_REL-${CRTM_VERSION}.tgz
-RUN mkdir /home/$USERNAME/crtm/fix && tar -xvzf /tmp/fix_REL.tgz --directory /home/$USERNAME/crtm/fix --strip-components=1 && \
+RUN wget --quiet -O /tmp/fix_REL.tgz https://bin.ssec.wisc.edu/pub/s4/CRTM/fix_REL-${CRTM_COEFFICIENT_VERSION}.tgz
+RUN mkdir /home/$USERNAME/crtm/fix && tar -xzf /tmp/fix_REL.tgz --directory /home/$USERNAME/crtm/fix --strip-components=2 && \
     rm /tmp/fix_REL.tgz
 
+COPY 0002-fix-phase-element-checks.patch /tmp/
 WORKDIR /home/$USERNAME/crtm
+RUN patch --batch -l -p1 < /tmp/0002-fix-phase-element-checks.patch
 
 # # Build / install CRTM
 ARG JOBS=10
 RUN mkdir /home/$USERNAME/crtm/build
 WORKDIR /home/$USERNAME/crtm/build
-RUN ecbuild --static --log=DEBUG ..
+RUN ecbuild --static --log=DEBUG -DCMAKE_INSTALL_PREFIX=/opt/crtm \
+    -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON ..
 RUN make -j${JOBS}
 RUN sudo make install
 
@@ -123,6 +127,7 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=crtm-builder /usr/local /usr/local
+COPY --from=crtm-builder /opt/crtm /opt/crtm
 COPY --chown=${USER_UID}:${USER_GID} --from=crtm-builder /home/$USERNAME/crtm-coefficients /home/$USERNAME/crtm-coefficients
 
 WORKDIR /home/$USERNAME

@@ -1,6 +1,6 @@
 [Setup]
 # Specify the location of the crtm install
-crtm_install=/usr/local
+crtm_install=/opt/crtm
 link_from_source_to_path_used=false
 [Coefficients]
 # source specify coefficient directory will grab little endian binary coefficients and netcdf and link them to path_used

@@ -20,6 +20,16 @@ This `README` has 4 parts:
 ---------------------------------------------------------------------------------------- 
 
 ## 1. Installation:
+The Docker builder uses CRTM 3.1.1 and the upstream `fix_REL-3.1.1.2`
+coefficient archive. Build it with SSH agent forwarding, for example
+`docker buildx build --ssh default --target crtm-builder -t crtm-builder:crtmv3 .`.
+The image backports CRTM commit `76a75f04fe16165ffd36865ea86606f12bfaceaf`
+to fix phase-element checks when cloud or aerosol coefficients are not loaded.
+The GitHub workflow requires a `CRTM_DEPLOY_KEY` secret with access to
+`OrbitalMicro/crtm3`. Build a matching pyCRTM wheel and pygems base image
+together; a wheel compiled against CRTM 2.4 cannot be used with CRTM 3
+coefficients.
+
 For a quicker install experience users may choose to install using the `make_it_so.sh` which will install conda along with the required packages in a miniconda environment `pycrtm`. There are four options `apple_silicon` for Macs with an M2/M3/M4/M? processor, `apple_intel` to install miniconda for Macs with an intel processor, `linux` for all other linux systems, `skip_install` which will skip installing miniconda and attempt to overwrite a `pycrtm` miniconda environment, `skip_create` which will use an existing miniconda pycrtm environment, and `skip_crtm_download` which will skip downloading CRTMv3 in addition to skipping the creation of a miniconda environment. Users are cautioned to look over the script to make sure it will not overwrite existing installs, or fill up your home directory, if space is limited. For example if your system does not have a python install and you a starting from scratch on an M4 Mac simply type:
 ```
 ./make_it_so.sh apple_silicon 

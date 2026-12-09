@@ -32,6 +32,7 @@ jobs:
           echo "Extracted version: $VERSION"
 
       - name: Check if version exists on GemFury
+        if: github.ref == format('refs/heads/{0}', env.PUBLISH_BRANCH)
         run: |
           VERSION="${{ steps.get_version.outputs.version }}"
           PACKAGE_NAME=$(grep -m 1 '^name = ' pyproject.toml | cut -d '"' -f 2)
@@ -51,6 +52,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Set up SSH for CRTM source
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.CRTM_DEPLOY_KEY }}
+
       - name: Build crtm-builder image
         uses: docker/build-push-action@v5
         with:
@@ -59,6 +65,7 @@ jobs:
           cache-from: type=gha,scope=crtm-builder
           cache-to: type=gha,mode=max,scope=crtm-builder
           platforms: linux/amd64
+          ssh: default
 
   build-pygems-base:
     name: Build and Push pygems-base Docker Image
@@ -74,6 +81,11 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Set up SSH for CRTM source
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.CRTM_DEPLOY_KEY }}
 
       - name: Log in to DockerHub
         if: github.ref == format('refs/heads/{0}', env.PUBLISH_BRANCH)
@@ -103,6 +115,7 @@ jobs:
           cache-from: type=gha,scope=crtm-builder
           cache-to: type=gha,mode=max,scope=pygems-base
           platforms: linux/amd64
+          ssh: default
 
   build-wheel:
     name: Build and Publish Python Wheel
@@ -127,6 +140,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Set up SSH for CRTM source
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.CRTM_DEPLOY_KEY }}
+
       - name: Build crtm-builder image
         uses: docker/build-push-action@v5
         with:
@@ -138,6 +156,7 @@ jobs:
             PYTHON_VERSION=${{ matrix.python-version }}
           cache-from: type=gha,scope=crtm-builder-${{ matrix.python-version }}
           platforms: linux/amd64
+          ssh: default
 
       - name: Build wheel in container
         run: |
