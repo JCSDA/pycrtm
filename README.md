@@ -25,6 +25,17 @@ coefficient archive. Build it with SSH agent forwarding, for example
 `docker buildx build --ssh default --target crtm-builder -t crtm-builder:crtmv3 .`.
 The CRTM clone skips Git LFS downloads; its LFS-managed test data is not
 included in the builder image.
+Only six little-endian coefficient files are extracted and included in the images:
+`CloudCoeff.bin`, `FASTEM6.MWwater.EmisCoeff.bin`, `AerosolCoeff.bin`,
+`Nalli.IRwater.EmisCoeff.bin`, `atms_npp.SpcCoeff.bin`, and the ODAS
+`atms_npp.TauCoeff.bin`. The aerosol and IR-water defaults are retained because
+pyCRTM's missing-file fallback otherwise changes the cloud format to netCDF.
+This supports GEMS microwave pseudodata (with its sensor coefficients supplied by
+the processing image) and default ATMS validation. Other sensors and alternative
+cloud models require additional coefficients; the CrIS, CloudSat, and TAMU-cloud
+examples are not supported by this reduced coefficient set.
+The coefficient archive is downloaded, selectively extracted, and deleted in
+one Docker layer so the archive itself is not retained in the image.
 The image backports CRTM commit `76a75f04fe16165ffd36865ea86606f12bfaceaf`
 to fix phase-element checks when cloud or aerosol coefficients are not loaded.
 The GitHub workflow requires a `CRTM3_DEPLOY_KEY` secret with access to
